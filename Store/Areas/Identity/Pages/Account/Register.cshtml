@@ -36,22 +36,15 @@
             </div>
         </div>
 
-        <div class="row">
-            <div class="col-md-6">
-                <div class="form-group">
-                    <label asp-for="Input.Address">Address</label>
-                    <input asp-for="Input.Address" class="form-control" autocomplete="address" aria-required="true" placeholder="Address" />
-                    <span asp-validation-for="Input.Address" class="text-danger"></span>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="form-group">
-			        <label asp-for="Input.Balance">Balance</label>
-			        <input asp-for="Input.Balance" class="form-control" autocomplete="balance" aria-required="true" placeholder="Balance" />
-			        <span asp-validation-for="Input.Balance" class="text-danger"></span>
-                </div>
-            </div>
-        </div>
+		<div class="row">
+			<div class="col-md-6">
+				<div class="form-group">
+					<label asp-for="Input.Address">Address</label>
+					<input asp-for="Input.Address" class="form-control" autocomplete="street-address" aria-required="true" placeholder="Address" />
+					<span asp-validation-for="Input.Address" class="text-danger"></span>
+				</div>
+			</div>
+		</div>
         <div class="row">
             <div class="col-md-6">
                 <div class="form-group">

@@ -226,7 +226,7 @@ namespace Store.Migrations
 
                     b.HasIndex("ProductId");
 
-                    b.ToTable("orderProducts");
+                    b.ToTable("orderProducts", (string)null);
                 });
 
             modelBuilder.Entity("Store.Models.Product", b =>
@@ -239,6 +239,9 @@ namespace Store.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Description")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ImageUrl")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
@@ -400,7 +403,7 @@ namespace Store.Migrations
             modelBuilder.Entity("Store.Models.OrderProduct", b =>
                 {
                     b.HasOne("Store.Models.Order", "Order")
-                        .WithMany("orderProducts")
+                        .WithMany("OrderProducts")
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Cascade);
 
@@ -424,7 +427,7 @@ namespace Store.Migrations
 
             modelBuilder.Entity("Store.Models.Order", b =>
                 {
-                    b.Navigation("orderProducts");
+                    b.Navigation("OrderProducts");
                 });
 #pragma warning restore 612, 618
         }

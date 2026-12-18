@@ -1,47 +1,19 @@
-﻿@model Store.Models.Product
-
+﻿@model Store.ViewModels.ProductFormViewModel
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Add product";
 }
 
-<h1>Create</h1>
-
-<h4>Product</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="Name" class="control-label"></label>
-                <input asp-for="Name" class="form-control" />
-                <span asp-validation-for="Name" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Price" class="control-label"></label>
-                <input asp-for="Price" class="form-control" />
-                <span asp-validation-for="Price" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Description" class="control-label"></label>
-                <input asp-for="Description" class="form-control" />
-                <span asp-validation-for="Description" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="CategoryId" class="control-label"></label>
-                <select asp-for="CategoryId" class ="form-control" asp-items="ViewBag.CategoryId"></select>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
-    </div>
-</div>
-
-<div>
-    <a asp-action="Index" class="btn btn-primary">Back to List</a>
-</div>
-
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}
+<section class="page-heading"><div><p class="eyebrow">Store management</p><h1>Add a product</h1><p>Share a new find with your customers.</p></div></section>
+<div class="row"><div class="col-md-8 col-lg-6">
+    <form asp-action="Create" method="post" enctype="multipart/form-data" class="data-table-wrap p-4 product-form">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div class="mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="Price" class="form-label"></label><input asp-for="Price" class="form-control" type="number" min="0.01" step="0.01" /><span asp-validation-for="Price" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="4"></textarea><span asp-validation-for="Description" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="Image" class="form-label">Product image</label><input asp-for="Image" type="file" class="form-control product-image-input" accept="image/jpeg,image/png,image/webp" required /><div class="form-text">JPEG, PNG, or WebP. Maximum file size: 25 MB.</div><span asp-validation-for="Image" class="text-danger"></span></div>
+        <div class="image-preview-wrap mb-3" hidden><img class="image-preview" alt="Selected product image preview" /><span class="image-preview-name"></span></div>
+        <div class="mb-4"><label asp-for="CategoryId" class="form-label">Category</label><select asp-for="CategoryId" class="form-select" asp-items="ViewBag.CategoryId"><option value="">Choose a category</option></select><span asp-validation-for="CategoryId" class="text-danger"></span></div>
+        <button type="submit" class="btn btn-primary">Add product</button> <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

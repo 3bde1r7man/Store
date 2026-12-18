@@ -3,81 +3,46 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Store.Models;
-using System.Reflection.Emit;
 
-namespace Store.Data
+namespace Store.Data;
+
+public sealed class ApplicationDbContext : IdentityDbContext<User>
 {
-    public class ApplicationDbContext : IdentityDbContext<User>
-    {
-        public DbSet<Product> Products { get; set; }
-        public DbSet<Category> Categories { get; set; }
-        public DbSet<Order> Orders { get; set; }
-        public DbSet<OrderProduct> orderProducts { get; set; }
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<Category> Categories => Set<Category>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderProduct> OrderProducts => Set<OrderProduct>();
 
-        private readonly IConfiguration _configuration;
-
-        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options, IConfiguration configuration)
+    public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
         : base(options)
-        {
-            _configuration = configuration;
-        }
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        {
-            // Use the connection string from appsettings.json if it's configured
-            if (!optionsBuilder.IsConfigured)
-            {
-                var connectionString = _configuration.GetConnectionString("DefaultConnection");
-
-                // Use the connection string if available
-                if (!string.IsNullOrWhiteSpace(connectionString))
-                {
-                    optionsBuilder.UseSqlite(connectionString);
-                }
-                else
-                {
-                    throw new Exception("No connection string found in appsettings.json");
-                }
-            }
-        }
-
-        protected override void OnModelCreating(ModelBuilder builder)
-        {
-            base.OnModelCreating(builder);
-
-            var admin = new IdentityRole("Admin");
-            admin.NormalizedName = "ADMIN";
-
-            var user = new IdentityRole("User");
-            user.NormalizedName = "USER";
-
-            builder.Entity<IdentityRole>().HasData(admin, user);
-
-            builder.ApplyConfiguration(new UserConfiguration());
-
-
-            builder.Entity<Order>()
-            .HasMany(o => o.orderProducts)
-            .WithOne(op => op.Order)
-            .HasForeignKey(op => op.OrderId)
-            .OnDelete(DeleteBehavior.Cascade);
-        }
+    {
     }
 
-    public class UserConfiguration : IEntityTypeConfiguration<User>
+    protected override void OnModelCreating(ModelBuilder builder)
     {
-        public void Configure(EntityTypeBuilder<User> builder)
-        {
-            builder.Property(u => u.FirstName)
-                .HasMaxLength(50)
-                .IsRequired();
-            builder.Property(u => u.LastName)
-                .HasMaxLength(50)
-                .IsRequired();
-            builder.Property(u => u.Address)
-                .HasMaxLength(255)
-                .IsRequired();
-            builder.Property(u => u.Balance)
-                .IsRequired();
-        }
+        base.OnModelCreating(builder);
+
+        builder.Entity<IdentityRole>().HasData(
+            new IdentityRole { Id = "b70bf57d-b8ae-43c1-8c3c-f740ad08e81f", Name = "Admin", NormalizedName = "ADMIN" },
+            new IdentityRole { Id = "f0fd52b4-3646-43b0-a47e-cb1e0e026cd3", Name = "User", NormalizedName = "USER" });
+
+        builder.ApplyConfiguration(new UserConfiguration());
+        builder.Entity<OrderProduct>().ToTable("orderProducts");
+        builder.Entity<Order>()
+            .HasMany(order => order.OrderProducts)
+            .WithOne(orderProduct => orderProduct.Order)
+            .HasForeignKey(orderProduct => orderProduct.OrderId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+public sealed class UserConfiguration : IEntityTypeConfiguration<User>
+{
+    public void Configure(EntityTypeBuilder<User> builder)
+    {
+        builder.Property(user => user.FirstName).HasMaxLength(50).IsRequired();
+        builder.Property(user => user.LastName).HasMaxLength(50).IsRequired();
+        builder.Property(user => user.Address).HasMaxLength(255).IsRequired();
+        builder.Property(user => user.Balance).IsRequired();
     }
 }

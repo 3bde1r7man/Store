@@ -1,49 +1,24 @@
-﻿@model Store.Models.Product
-
+﻿@model Store.ViewModels.ProductFormViewModel
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Edit product";
 }
 
-<h1>Edit</h1>
-
-<h4>Product</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="Id" />
-            <div class="form-group">
-                <label asp-for="Name" class="control-label"></label>
-                <input asp-for="Name" class="form-control" />
-                <span asp-validation-for="Name" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Price" class="control-label"></label>
-                <input asp-for="Price" class="form-control" />
-                <span asp-validation-for="Price" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Description" class="control-label"></label>
-                <input asp-for="Description" class="form-control" />
-                <span asp-validation-for="Description" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="CategoryId" class="control-label">Category</label>
-                <select asp-for="CategoryId" class="form-control" asp-items="ViewBag.CategoryId"></select>
-                <span asp-validation-for="CategoryId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
-    </div>
-</div>
-
-<div>
-    <a asp-action="Index" class="btn btn-primary">Back to List</a>
-</div>
-
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}
+<section class="page-heading"><div><p class="eyebrow">Store management</p><h1>Edit product</h1><p>Update product details and pricing.</p></div></section>
+<div class="row"><div class="col-md-8 col-lg-6">
+    <form asp-action="Edit" method="post" enctype="multipart/form-data" class="data-table-wrap p-4 product-form">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <input type="hidden" asp-for="Id" />
+        <div class="mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="Price" class="form-label"></label><input asp-for="Price" class="form-control" type="number" min="0.01" step="0.01" /><span asp-validation-for="Price" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="4"></textarea><span asp-validation-for="Description" class="text-danger"></span></div>
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+        {
+            <div class="current-image-wrap mb-3"><img src="@Model.ImageUrl" alt="Current image for @Model.Name" class="current-product-image" /><div class="form-check mt-2"><input asp-for="RemoveImage" class="form-check-input remove-product-image" /><label asp-for="RemoveImage" class="form-check-label">Remove current image</label></div></div>
+        }
+        <div class="mb-3"><label asp-for="Image" class="form-label">@(Model.ImageUrl is null ? "Product image" : "Replace image")</label><input asp-for="Image" type="file" class="form-control product-image-input" accept="image/jpeg,image/png,image/webp" /><div class="form-text">Optional. JPEG, PNG, or WebP. Maximum file size: 25 MB.</div><span asp-validation-for="Image" class="text-danger"></span></div>
+        <div class="image-preview-wrap mb-3" hidden><img class="image-preview" alt="Selected product image preview" /><span class="image-preview-name"></span></div>
+        <div class="mb-4"><label asp-for="CategoryId" class="form-label">Category</label><select asp-for="CategoryId" class="form-select" asp-items="ViewBag.CategoryId"><option value="">Choose a category</option></select><span asp-validation-for="CategoryId" class="text-danger"></span></div>
+        <button type="submit" class="btn btn-primary">Save changes</button> <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

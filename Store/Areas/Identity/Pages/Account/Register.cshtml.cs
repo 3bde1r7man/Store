@@ -86,10 +86,6 @@ namespace Store.Areas.Identity.Pages.Account
             [Display(Name = "Address")]
             public string Address { get; set; }
 
-            [Required]
-            [Display(Name = "Balance")]
-            public double Balance { get; set; }
-
             //phone number
             [Required]
             [Phone]
@@ -149,7 +145,7 @@ namespace Store.Areas.Identity.Pages.Account
                 user.FirstName = Input.FirstName;
                 user.LastName = Input.LastName;
                 user.Address = Input.Address;
-                user.Balance = Input.Balance;
+                user.Balance = 0;
                 user.UserName = Input.UserName;
                 user.PhoneNumber = Input.PhoneNumber;
 

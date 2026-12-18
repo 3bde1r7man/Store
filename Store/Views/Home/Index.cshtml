@@ -1,22 +1,78 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model Store.ViewModels.HomeViewModel
+@{
+    ViewData["Title"] = "Welcome";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome to our Store</h1>
-</div>
+<section class="hero-panel">
+    <div class="hero-copy">
+        <p class="eyebrow">Thoughtfully chosen. Made for everyday.</p>
+        <h1>Good things,<br /><span>beautifully found.</span></h1>
+        <p class="hero-description">Find the essentials and little upgrades that make your day better.</p>
+        <a asp-controller="Products" asp-action="Index" class="btn btn-light btn-lg">Explore the collection <span aria-hidden="true">&rarr;</span></a>
+    </div>
+    <div class="hero-orbit" aria-hidden="true"><span>GOOD<br />FINDS</span></div>
+</section>
 
-<div class="row justify-content-center">
-    @foreach (var item in Model)
+<section class="section-block">
+    <div class="section-heading">
+        <div><p class="eyebrow">Browse by interest</p><h2>Shop categories</h2></div>
+        <a asp-controller="Products" asp-action="Index" class="text-link">View all products &rarr;</a>
+    </div>
+    @if (Model.Categories.Count == 0)
     {
-        <div class="col-sm-4 mb-4">
-            <div class="card">
-                <div class="card-body">
-                    <h5 class="card-title">@item.Name</h5>
-                    <p class="card-text">@item.Description</p>
-                    <a asp-controller="Products" asp-action="CategoryProducts" asp-route-id="@item.Id" class="btn btn-primary">View Products</a>
+        <div class="empty-state"><h3>We're getting things ready</h3><p>Check back soon to discover our latest collections.</p></div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var category in Model.Categories)
+            {
+                <div class="col-sm-6 col-lg-4">
+                    <a class="category-tile" asp-controller="Products" asp-action="CategoryProducts" asp-route-id="@category.Id">
+                        <span class="category-index">Collection</span>
+                        <h3>@category.Name</h3>
+                        <span class="tile-arrow" aria-hidden="true">&rarr;</span>
+                        @if (!string.IsNullOrWhiteSpace(category.Description))
+                        {
+                            <p>@category.Description</p>
+                        }
+                    </a>
                 </div>
-            </div>
+            }
         </div>
     }
-</div>
+</section>
+
+@if (Model.FeaturedProducts.Count > 0)
+{
+    <section class="section-block">
+        <div class="section-heading">
+            <div><p class="eyebrow">A few favorites</p><h2>Find your next favorite</h2></div>
+            <a asp-controller="Products" asp-action="Index" class="text-link">Shop everything &rarr;</a>
+        </div>
+        <div class="row g-3">
+            @foreach (var product in Model.FeaturedProducts)
+            {
+                <div class="col-sm-6 col-lg-4">
+                    <article class="product-card h-100">
+                        <a class="product-art" asp-controller="Products" asp-action="Details" asp-route-id="@product.Id" aria-label="View @product.Name">
+                            @if (!string.IsNullOrWhiteSpace(product.ImageUrl))
+                            {
+                                <img src="@product.ImageUrl" alt="@product.Name" loading="lazy" />
+                            }
+                            else
+                            {
+                                <span>@product.Name?.FirstOrDefault()</span>
+                            }
+                        </a>
+                        <div class="product-card-body">
+                            <p class="eyebrow">@(product.Category?.Name ?? "Store pick")</p>
+                            <h3><a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id">@product.Name</a></h3>
+                            <div class="product-card-footer"><strong>$@product.Price?.ToString("0.00")</strong><a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id" class="text-link">Discover &rarr;</a></div>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    </section>
+}

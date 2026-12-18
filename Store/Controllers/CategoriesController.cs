@@ -1,165 +1,131 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Store.Data;
 using Store.Models;
+using Store.ViewModels;
 
-namespace Store.Controllers
+namespace Store.Controllers;
+
+public class CategoriesController : Controller
 {
-    public class CategoriesController : Controller
+    private readonly ApplicationDbContext _context;
+
+    public CategoriesController(ApplicationDbContext context)
     {
-        private readonly ApplicationDbContext _context;
+        _context = context;
+    }
 
-        public CategoriesController(ApplicationDbContext context)
+    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    {
+        var categories = await _context.Categories.AsNoTracking()
+            .OrderBy(category => category.Name)
+            .ToListAsync(cancellationToken);
+        return View(categories);
+    }
+
+    public async Task<IActionResult> Details(int? id, CancellationToken cancellationToken)
+    {
+        if (id is null)
         {
-            _context = context;
+            return NotFound();
         }
 
-        // GET: Categories
-        public async Task<IActionResult> Index()
+        var category = await _context.Categories.AsNoTracking()
+            .FirstOrDefaultAsync(item => item.Id == id, cancellationToken);
+        return category is null ? NotFound() : View(category);
+    }
+
+    [Authorize(Roles = "Admin")]
+    public IActionResult Create() => View();
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Create(CategoryFormViewModel input, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
         {
-            return View(await _context.Categories.ToListAsync());
+            return View(input);
         }
 
-        // GET: Categories/Details/5
-        public async Task<IActionResult> Details(int? id)
+        _context.Categories.Add(new Category { Name = input.Name, Description = input.Description });
+        await _context.SaveChangesAsync(cancellationToken);
+        return RedirectToAction(nameof(Index));
+    }
+
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Edit(int? id, CancellationToken cancellationToken)
+    {
+        if (id is null)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var category = await _context.Categories
-                .FirstOrDefaultAsync(m => m.Id == id);
-            if (category == null)
-            {
-                return NotFound();
-            }
-
-            return View(category);
+            return NotFound();
         }
 
-        // GET: Categories/Create
-        // has the role admin only
-        [Authorize (Roles = "Admin")]
-        public IActionResult Create()
+        var category = await _context.Categories.AsNoTracking()
+            .FirstOrDefaultAsync(item => item.Id == id, cancellationToken);
+        return category is null
+            ? NotFound()
+            : View(new CategoryFormViewModel { Id = category.Id, Name = category.Name, Description = category.Description });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Edit(int id, CategoryFormViewModel input, CancellationToken cancellationToken)
+    {
+        if (id != input.Id)
         {
-            return View();
+            return NotFound();
+        }
+        if (!ModelState.IsValid)
+        {
+            return View(input);
         }
 
-        // POST: Categories/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Create([Bind("Id,Name,Description")] Category category)
+        var category = await _context.Categories.FindAsync([id], cancellationToken);
+        if (category is null)
         {
-            if (ModelState.IsValid)
-            {
-                _context.Add(category);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            return View(category);
+            return NotFound();
         }
 
-        // GET: Categories/Edit/5
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Edit(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
+        category.Name = input.Name;
+        category.Description = input.Description;
+        await _context.SaveChangesAsync(cancellationToken);
+        return RedirectToAction(nameof(Index));
+    }
 
-            var category = await _context.Categories.FindAsync(id);
-            if (category == null)
-            {
-                return NotFound();
-            }
-            return View(category);
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Delete(int? id, CancellationToken cancellationToken)
+    {
+        if (id is null)
+        {
+            return NotFound();
         }
 
-        // POST: Categories/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,Description")] Category category)
-        {
-            if (id != category.Id)
-            {
-                return NotFound();
-            }
+        var category = await _context.Categories.AsNoTracking()
+            .FirstOrDefaultAsync(item => item.Id == id, cancellationToken);
+        return category is null ? NotFound() : View(category);
+    }
 
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    _context.Update(category);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!CategoryExists(category.Id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            return View(category);
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken cancellationToken)
+    {
+        var category = await _context.Categories.FindAsync([id], cancellationToken);
+        if (category is null)
+        {
+            return NotFound();
         }
-
-        // GET: Categories/Delete/5
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Delete(int? id)
+        if (await _context.Products.AnyAsync(product => product.CategoryId == id, cancellationToken))
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var category = await _context.Categories
-                .FirstOrDefaultAsync(m => m.Id == id);
-            if (category == null)
-            {
-                return NotFound();
-            }
-
-            return View(category);
-        }
-
-        // POST: Categories/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            var category = await _context.Categories.FindAsync(id);
-            if (category != null)
-            {
-                _context.Categories.Remove(category);
-            }
-
-            await _context.SaveChangesAsync();
+            TempData["ErrorMessage"] = "Move or remove this category's products before deleting it.";
             return RedirectToAction(nameof(Index));
         }
 
-        private bool CategoryExists(int id)
-        {
-            return _context.Categories.Any(e => e.Id == id);
-        }
+        _context.Categories.Remove(category);
+        await _context.SaveChangesAsync(cancellationToken);
+        return RedirectToAction(nameof(Index));
     }
 }

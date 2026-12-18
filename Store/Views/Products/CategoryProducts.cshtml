@@ -1,34 +1,54 @@
-﻿@{
-    ViewData["Title"] = "Category Products";
+﻿@model IEnumerable<Store.Models.Product>
+@{
+	ViewData["Title"] = ViewBag.CategoryName ?? "Collection";
 }
-<div class="text-center">
-    <h1 class="display-4">@ViewData["Title"]</h1>
-</div>
 
-@model IEnumerable<Store.Models.Product>
+<section class="page-heading">
+	<div><p class="eyebrow">Browse collection</p><h1>@ViewData["Title"]</h1><p>Thoughtful picks, ready to make your own.</p></div>
+	<a asp-action="Index" class="text-link">All products &rarr;</a>
+</section>
 
-@foreach (var item in Model)
+@if (!Model.Any())
 {
-    <div class="card" style="width: 18rem;">
-        <div class="card-body">
-            <h5 class="card-title">@item.Name</h5>
-            <p class="card-text">@item.Description</p>
-            <p class="card-text">$@item.Price</p>
-            @if (User.Identity.IsAuthenticated)
-			{
-				<button class="btn btn-primary"
-						onclick="addItemToCart(@item.Id, '@item.Name', @item.Price)">
-					Add to Cart
-				</button>
-			}
-			else
-			{
-				<button class="btn btn-primary" disabled>
-					Add to Cart
-				</button>
-			}
-        </div>
-    </div>
+	<div class="empty-state"><h2>Nothing here just yet</h2><p>We're adding products to this collection soon.</p></div>
 }
-
-<script src="~/js/site.js"></script>
+else
+{
+	<div class="row g-3">
+		@foreach (var item in Model)
+		{
+			<div class="col-sm-6 col-lg-4">
+				<article class="product-card h-100">
+					<a class="product-art" asp-action="Details" asp-route-id="@item.Id" aria-label="View @item.Name">
+						@if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+						{
+							<img src="@item.ImageUrl" alt="@item.Name" loading="lazy" />
+						}
+						else
+						{
+							<span>@item.Name?.FirstOrDefault()</span>
+						}
+					</a>
+					<div class="product-card-body">
+						<p class="eyebrow">A good find</p>
+						<h2><a asp-action="Details" asp-route-id="@item.Id">@item.Name</a></h2>
+						<p class="product-description">@item.Description</p>
+						<div class="product-card-footer"><strong>$@item.Price?.ToString("0.00")</strong>
+							@if (User.Identity?.IsAuthenticated == true)
+							{
+								<form asp-controller="CartItems" asp-action="Add" asp-route-returnUrl="@Context.Request.Path" method="post">
+									<input type="hidden" name="id" value="@item.Id" />
+									<button type="submit" class="btn btn-sm btn-outline-primary">Add to cart</button>
+								</form>
+							}
+							else
+							{
+								<a class="btn btn-sm btn-outline-primary" asp-area="Identity" asp-page="/Account/Login">Sign in to shop</a>
+							}
+						</div>
+					</div>
+				</article>
+			</div>
+		}
+	</div>
+}

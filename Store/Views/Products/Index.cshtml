@@ -1,54 +1,61 @@
 ﻿@model IEnumerable<Store.Models.Product>
-
 @{
-    ViewData["Title"] = "Products";
+    ViewData["Title"] = "Shop";
 }
 
-<h1>Products</h1>
+<section class="page-heading">
+    <div><p class="eyebrow">The collection</p><h1>Find something good.</h1><p>Useful, well-made things selected with care.</p></div>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Create" class="btn btn-primary">Add a product</a>
+    }
+</section>
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Create New</a>
-</p>
-
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Name)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Price)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Description)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Category)
-            </th>
-            <th class="text-center">Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Name)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Price)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Description)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Category.Id)
-            </td>
-            <td class="text-center">
-                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-primary">Edit</a>
-                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-primary">Details</a>
-                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger">Delete</a>
-            </td>
-        </tr>
+@if (!Model.Any())
+{
+    <div class="empty-state"><h2>No products yet</h2><p>Our next collection is on its way.</p></div>
 }
-    </tbody>
-</table>
+else
+{
+    <div class="row g-3 product-grid">
+        @foreach (var item in Model)
+        {
+            <div class="col-sm-6 col-lg-4">
+                <article class="product-card h-100">
+                    <a class="product-art" asp-action="Details" asp-route-id="@item.Id" aria-label="View @item.Name">
+                        @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                        {
+                            <img src="@item.ImageUrl" alt="@item.Name" loading="lazy" />
+                        }
+                        else
+                        {
+                            <span>@item.Name?.FirstOrDefault()</span>
+                        }
+                    </a>
+                    <div class="product-card-body">
+                        <p class="eyebrow">@(item.Category?.Name ?? "Store pick")</p>
+                        <h2><a asp-action="Details" asp-route-id="@item.Id">@item.Name</a></h2>
+                        <p class="product-description">@item.Description</p>
+                        <div class="product-card-footer"><strong>$@item.Price?.ToString("0.00")</strong>
+                            @if (User.Identity?.IsAuthenticated == true)
+                            {
+                                <form asp-controller="CartItems" asp-action="Add" asp-route-returnUrl="@Context.Request.Path" method="post">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Add to cart</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <a class="btn btn-sm btn-outline-primary" asp-area="Identity" asp-page="/Account/Login">Sign in to shop</a>
+                            }
+                        </div>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <div class="admin-actions"><a asp-action="Edit" asp-route-id="@item.Id">Edit</a><a asp-action="Delete" asp-route-id="@item.Id">Delete</a></div>
+                        }
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+}

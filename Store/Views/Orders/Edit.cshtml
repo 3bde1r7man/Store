@@ -1,57 +1,16 @@
 ﻿@model Store.Models.Order
-
 @{
-    ViewData["Title"] = "Edit";
+	ViewData["Title"] = "Update order status";
 }
 
-<h1>Edit</h1>
-
-<h4>Order</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="Id" />
-            <input type="hidden" asp-for="UserId" />
-            <div class="form-group">
-                <label asp-for="User.UserName" class="control-label"></label>
-                <input asp-for="User.UserName" class="form-control" disabled/>
-                <span asp-validation-for="User.UserName" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Date" class="control-label"></label>
-                <input asp-for="Date" class="form-control" disabled />
-                <input type="hidden" asp-for="Date" />
-                <span asp-validation-for="Date" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Status" class="control-label"></label>
-
-                <select asp-for="Status" class="form-control">
-					<option value="Pending">Pending</option>
-					<option value="Shipped">Shipped</option>
-					<option value="Delivered">Delivered</option>
-                </select>
-				<span asp-validation-for="Status" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="TotalPrice" class="control-label"></label>
-                <input asp-for="TotalPrice" class="form-control" disabled/>
-                <input type="hidden" asp-for="TotalPrice" />
-                <span asp-validation-for="TotalPrice" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
-    </div>
-</div>
-
-<div>
-    <a asp-action="Index" class="btn btn-primary">Back to List</a>
-</div>
-
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}
+<section class="page-heading"><div><p class="eyebrow">Store management</p><h1>Update order #@Model.Id</h1><p>Change the fulfillment status for this order.</p></div></section>
+<div class="row"><div class="col-md-6 col-lg-5">
+	<form asp-action="Edit" method="post" class="data-table-wrap p-4">
+		<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+		<input type="hidden" asp-for="Id" />
+		<div class="mb-3"><label class="form-label">Customer</label><input value="@(Model.User?.UserName ?? "Unknown")" class="form-control" disabled /></div>
+		<div class="mb-3"><label class="form-label">Order total</label><input value="$@(Model.TotalPrice?.ToString("0.00") ?? "0.00")" class="form-control" disabled /></div>
+		<div class="mb-4"><label asp-for="Status" class="form-label"></label><select asp-for="Status" class="form-select"><option value="Pending">Pending</option><option value="Shipped">Shipped</option><option value="Delivered">Delivered</option></select><span asp-validation-for="Status" class="text-danger"></span></div>
+		<button type="submit" class="btn btn-primary">Save status</button> <a asp-action="AllOrders" class="btn btn-outline-secondary">Cancel</a>
+	</form>
+</div></div>

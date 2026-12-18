@@ -1,10 +1,10 @@
-﻿namespace Store.Models
+﻿namespace Store.Models;
+
+public sealed class CartItem
 {
-    public class CartItem
-    {
-        public int? Id { get; set; }
-        public string? Name { get; set; }
-        public double? Price { get; set; }
-        public int? Quantity { get; set; } = 1;
-    }
+    public int Id { get; init; }
+    public string Name { get; init; } = string.Empty;
+    public double Price { get; init; }
+    public int Quantity { get; init; }
+    public double LineTotal => Price * Quantity;
 }

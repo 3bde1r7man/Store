@@ -1,53 +1,36 @@
 ﻿@model IEnumerable<Store.Models.Order>
-
 @{
-    ViewData["Title"] = "All Orders";
+	ViewData["Title"] = "All orders";
 }
 
-<h1>All Orders</h1>
+<section class="page-heading"><div><p class="eyebrow">Store management</p><h1>Orders</h1><p>Review and update customer orders.</p></div></section>
 
-<div class="form-group">
-    <div class="input-group">
-        <div class="col-md-10">
-            <input type="search" id="searchTerm" class="form-control" onkeyup="onSearch()" placeholder="Search for orders with User / Status" />
-        </div>
-        
-        <div class="col-md-2 form-floating">
-            <select id="searchBy" class="form-control">
-                <option value="User">User</option>
-                <option value="Status">Status</option>
-            </select>
-            <label class="form-label">Search By</label>
-        </div>
-	</div>
+<div class="orders-toolbar">
+	<label class="visually-hidden" for="searchTerm">Search orders</label>
+	<input type="search" id="searchTerm" class="form-control" oninput="onSearch()" placeholder="Search by customer or status" />
+	<label class="visually-hidden" for="searchBy">Search field</label>
+	<select id="searchBy" class="form-select" onchange="onSearch()"><option value="User">Customer</option><option value="Status">Status</option></select>
 </div>
 
-<table class="table" id="ordersTable">
-    <thead>
-        <tr>
-            <th>@Html.DisplayNameFor(model => model.First().User)</th>
-            <th>@Html.DisplayNameFor(model => model.First().Date)</th>
-            <th>@Html.DisplayNameFor(model => model.First().Status)</th>
-            <th>@Html.DisplayNameFor(model => model.First().TotalPrice)</th>
-            <th class="text-center">Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td class="username">@Html.DisplayFor(modelItem => item.User.UserName)</td>
-                <td>@Html.DisplayFor(modelItem => item.Date)</td>
-                <td class="status">@Html.DisplayFor(modelItem => item.Status)</td>
-                <td>@Html.DisplayFor(modelItem => item.TotalPrice)</td>
-                <td class="text-center">
-                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-primary">Details</a>
-                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-primary">Edit</a>
-                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger">Delete</a>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
-
-<script src="~/js/site.js"></script>
+<div class="table-responsive data-table-wrap">
+	<table class="table data-table align-middle" id="ordersTable">
+		<thead><tr><th>Customer</th><th>Order</th><th>Placed</th><th>Status</th><th>Total</th><th>Actions</th></tr></thead>
+		<tbody>
+			@foreach (var item in Model)
+			{
+				<tr>
+					<td class="username">@(item.User?.UserName ?? "Unknown customer")</td>
+					<td><span class="order-number">#@item.Id</span></td>
+					<td>@item.Date.ToLocalTime().ToString("dd MMM yyyy")</td>
+					<td class="status"><span class="status-pill">@item.Status</span></td>
+					<td><strong>$@(item.TotalPrice?.ToString("0.00") ?? "0.00")</strong></td>
+					<td class="table-actions"><a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">View</a><a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Status</a><a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a></td>
+				</tr>
+			}
+		</tbody>
+	</table>
+	@if (!Model.Any())
+	{
+		<div class="empty-state"><h2>No orders to show</h2><p>New orders will appear here.</p></div>
+	}
+</div>

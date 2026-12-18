@@ -1,139 +1,115 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Store.Data;
-using Store.Models;
+using Store.Services;
 
-namespace Store.Controllers
+namespace Store.Controllers;
+
+[Authorize]
+public class CartItemsController : Controller
 {
-    public class CartItemsController : Controller
-    {
-        //private static List<CartItem> cart = new List<CartItem>();
-        // make it aisoulated from each user for a user has his own cart as a map username to cart
-        private static Dictionary<string, List<CartItem>> cart = new Dictionary<string, List<CartItem>>();
+	private readonly ApplicationDbContext _context;
+	private readonly ShoppingCartService _cart;
 
+	public CartItemsController(ApplicationDbContext context, ShoppingCartService cart)
+	{
+		_context = context;
+		_cart = cart;
+	}
 
+	public async Task<IActionResult> Index(CancellationToken cancellationToken)
+	{
+		var items = await _cart.GetItemsAsync(HttpContext.Session, cancellationToken);
+		return View(items);
+	}
 
-
-        private readonly ApplicationDbContext _context;
-
-        public CartItemsController(ApplicationDbContext context)
-        {
-            _context = context;
-        }
-
-        // GET: CartItems
-        public IActionResult Index()
+	[HttpPost]
+	[ValidateAntiForgeryToken]
+	public async Task<IActionResult> Add(int id, string? returnUrl, CancellationToken cancellationToken)
+	{
+		if (!await _cart.AddAsync(HttpContext.Session, id, cancellationToken))
 		{
-            if(cart.ContainsKey(User.Identity.Name))
-            {
-                return View(cart[User.Identity.Name]);
-            }
-            else
-            {
-                return View(new List<CartItem>());
-            }
-
+			TempData["ErrorMessage"] = "This product is unavailable or the cart quantity limit was reached.";
+		}
+		else
+		{
+			TempData["SuccessMessage"] = "Product added to your cart.";
 		}
 
-        [HttpPost]
-        public IActionResult Add([FromBody] CartItem item)
-        {
-            if (item != null)
-            {
-                if (cart.ContainsKey(User.Identity.Name))
-                {
-                    var temp = cart[User.Identity.Name].Find(x => x.Id == item.Id);
-                    if (temp != null)
-                    {
-                        temp.Quantity++;
-                    }
-                    else
-                    {
-                        cart[User.Identity.Name].Add(item);
-                    }
-                }
-                else
-                {
-                    cart.Add(User.Identity.Name, new List<CartItem> { item });
-                }
-            }
-            return Json(cart[User.Identity.Name]);
-        }
+		return !string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl)
+			? LocalRedirect(returnUrl)
+			: RedirectToAction(nameof(Index));
+	}
 
-        [HttpPost]
-        public IActionResult UpdateQuantity(int id, int quantity)
-        {
-            var item = cart[User.Identity.Name].FirstOrDefault(x => x.Id == id);
-            if (item != null)
-            {
-                item.Quantity = quantity;
-            }
-            return Json(cart[User.Identity.Name]);
-        }
+	[HttpPost]
+	[ValidateAntiForgeryToken]
+	public IActionResult UpdateQuantity(int id, int quantity)
+	{
+		if (!_cart.SetQuantity(HttpContext.Session, id, quantity))
+		{
+			TempData["ErrorMessage"] = "Choose a quantity between 1 and 99.";
+		}
+		return RedirectToAction(nameof(Index));
+	}
 
+	[HttpPost]
+	[ValidateAntiForgeryToken]
+	public IActionResult Remove(int id)
+	{
+		_cart.Remove(HttpContext.Session, id);
+		return RedirectToAction(nameof(Index));
+	}
 
+	[HttpPost]
+	[ValidateAntiForgeryToken]
+	public async Task<IActionResult> Checkout(CancellationToken cancellationToken)
+	{
+		await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+		var items = await _cart.GetItemsAsync(HttpContext.Session, cancellationToken);
+		if (items.Count == 0)
+		{
+			TempData["ErrorMessage"] = "Your cart is empty.";
+			return RedirectToAction(nameof(Index));
+		}
 
-        [HttpPost]
-        public IActionResult Remove(int id)
-        {
-            var item = cart[User.Identity.Name].FirstOrDefault(x => x.Id == id);
-            if (item != null)
-            {
-                cart[User.Identity.Name].Remove(item);
-            }
-            return Json(cart[User.Identity.Name]);
-        }
+		var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+		var user = userId is null
+			? null
+			: await _context.Users.FirstOrDefaultAsync(item => item.Id == userId, cancellationToken);
+		if (user is null)
+		{
+			return Challenge();
+		}
 
-        [HttpPost]
-        public IActionResult Checkout()
-        {
-           
+		var total = items.Sum(item => item.Price * item.Quantity);
+		if ((user.Balance ?? 0d) < total)
+		{
+			TempData["ErrorMessage"] = "Your account balance is insufficient to complete this order.";
+			return RedirectToAction(nameof(Index));
+		}
 
-            var user = _context.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-            if (user == null)
-            {
-                ViewBag.ErrorMessage = "You must be logged in to checkout";
-                return View("Index", cart);
-            }
-            
-            Order order = new Order
-            {
-                Date = DateTime.Now,
-                UserId = user.Id,
-                User = user,
-                Status = "Pending",
-                TotalPrice = cart[User.Identity.Name].Sum(x => x.Price * x.Quantity)
-            };
-            if (user.Balance < order.TotalPrice)
-            {
-                ViewBag.ErrorMessage = "Insufficient balance";
-                return View("Index", cart);
-            }
-            user.Balance -= order.TotalPrice;
-            var orderProducts = createOrderProductList(order);
-            _context.Orders.Add(order);
-            _context.orderProducts.AddRange(orderProducts);
-            _context.SaveChanges();
-            //var tempOrder = _context.Orders.Last(x => x.UserId == user.Id);
+		user.Balance = (user.Balance ?? 0d) - total;
+		var order = new Models.Order
+		{
+			Date = DateTime.UtcNow,
+			UserId = user.Id,
+			Status = "Pending",
+			TotalPrice = total,
+			OrderProducts = items.Select(item => new Models.OrderProduct
+			{
+				ProductId = item.Id,
+				Quantity = item.Quantity
+			}).ToList()
+		};
 
-            cart[User.Identity.Name].Clear();
-            ViewBag.SuccessMessage = "Order has been placed successfully";
-            return View("Index", cart[User.Identity.Name]);
-        }
+		_context.Orders.Add(order);
+		await _context.SaveChangesAsync(cancellationToken);
+		await transaction.CommitAsync(cancellationToken);
+		_cart.Clear(HttpContext.Session);
 
-        private List<OrderProduct> createOrderProductList(Order order)
-        {
-            List<OrderProduct> orderProducts = new List<OrderProduct>();
-            var products = _context.Products.ToList();
-            foreach (var item in cart[User.Identity.Name])
-            {
-                orderProducts.Add(new OrderProduct
-                {
-                    Order = order,
-                    Product = products.Find(x=> x.Id == item.Id),
-                    Quantity = item.Quantity
-                });
-            }
-            return orderProducts;
-        }
-    }
+		TempData["SuccessMessage"] = "Your order has been placed successfully.";
+		return RedirectToAction(nameof(Index));
+	}
 }

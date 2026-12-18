@@ -1,53 +1,31 @@
 ﻿@model IEnumerable<Store.Models.Order>
-
 @{
-    ViewData["Title"] = "Order history";
+    ViewData["Title"] = "My orders";
 }
 
-<h1>Order history</h1>
+<section class="page-heading"><div><p class="eyebrow">Your account</p><h1>Order history</h1><p>All your recent orders, together in one place.</p></div></section>
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.User)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Date)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Status)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TotalPrice)
-            </th>
-            <th class="text-center">Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.User.UserName)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Date)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Status)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.TotalPrice)
-            </td>
-            <td class="text-center">
-                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-primary">Details</a>
-                @if (User.IsInRole("Admin"))
-                {     
-                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-primary">Edit</a>
-                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger">Delete</a>
+@if (!Model.Any())
+{
+    <div class="empty-state"><h2>No orders yet</h2><p>Your next great find is just around the corner.</p><a asp-controller="Products" asp-action="Index" class="btn btn-primary">Start shopping</a></div>
+}
+else
+{
+    <div class="table-responsive data-table-wrap">
+        <table class="table data-table align-middle">
+            <thead><tr><th>Order</th><th>Placed</th><th>Status</th><th>Total</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td><span class="order-number">#@item.Id</span></td>
+                        <td>@item.Date.ToLocalTime().ToString("dd MMM yyyy")</td>
+                        <td><span class="status-pill">@item.Status</span></td>
+                        <td><strong>$@(item.TotalPrice?.ToString("0.00") ?? "0.00")</strong></td>
+                        <td><a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">View details</a></td>
+                    </tr>
                 }
-            </td>
-        </tr>
+            </tbody>
+        </table>
+    </div>
 }
-    </tbody>
-</table>

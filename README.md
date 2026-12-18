@@ -1,91 +1,39 @@
 # Store
 
-## Table of Contents
-
-- [Overview](#overview)
-- [Features](#features)
-- [Installation](#installation)
-- [Usage](#usage)
-- [Technologies](#technologies)
-
-## Overview
-
-**Store** is an ASP.NET-based web application that provides a complete e-commerce experience. Users can register with email confirmation, log in, browse products, manage their shopping cart, and complete purchases. Admins have control over product and category management, enabling them to add, edit, delete, and view details.
+An ASP.NET Core MVC storefront built with Razor views, ASP.NET Identity, Entity Framework Core, and SQLite.
 
 ## Features
 
-### User Features
+- Browse the product catalog and category collections.
+- Register and sign in with ASP.NET Identity.
+- Add products to a per-session shopping cart; product names and prices are always loaded from the database.
+- Place and review orders, with customer access restricted to their own order history and details.
+- Administer products, categories, and order fulfillment status through role-protected MVC actions.
+- Upload JPEG, PNG, or WebP product images (up to 25 MB) from the admin's computer; preview, replace, or remove images while editing. Files are stored under `Store\wwwroot\uploads\products`.
+- Responsive storefront and management screens.
 
-- **Registration & Authentication**
-    - Register with email confirmation
-    - Secure login system
-- **Shopping**
-    - Browse products
-    - Add products to the shopping cart
-    - Checkout process
-- **Order Management**
-    - View order history
-    - View order details
+## Run locally
 
-### Admin Features
+From the repository root:
 
-- **Category Management**
-    - Add, edit, delete, and view details of categories
-- **Product Management**
-    - Add, edit, delete, and view details of products
-- **Order Management**
-    - Edit, Delete, and view details of orders
-
-## Installation
-
-To set up the Store project locally, follow these steps:
-
-1. **Clone the Repository**
-
-```bash
-git clone https://github.com/3bde1r7man/Store.git
-```
-
-2. **Navigate to the Project Directory**
-
-```bash
-cd store
-```
-
-3. **Restore NuGet Packages**
-
-```bash
+```powershell
 dotnet restore
+dotnet run --project Store\Store.csproj
 ```
 
-6. **Run the Application**
+The SQLite connection is configured in `Store\appsettings.json`. Apply the existing EF Core migrations to a database with:
 
-```bash
-dotnet run
+```powershell
+dotnet ef database update --project Store\Store.csproj
 ```
 
-## Usage
+The application requires a configured email sender for email-confirmed account registration. New accounts start with a zero balance; balance funding/payment processing is not implemented.
 
-### As a User
+## Project structure
 
-1. **Register and Confirm Email**
-2. **Login to Your Account**
-3. **Browse Products**
-4. **Add Products to Cart**
-5. **Proceed to Checkout**
-6. **View Order History and Details**
-
-### As an Admin
-
-1. **Login as Admin**
-2. **Manage Categories and Products**
-    - Add, edit, delete, and view details
-3. **Manage All Orders**
-    - Edit order status, delete, and view details
-
-## Technologies
-
-- **Backend:** ASP.NET Core
-- **Database:** Entity Framework Core
-- **Frontend:** Razor Pages
-- **Authentication:** ASP.NET Identity
+- `Store\Controllers`: MVC request handling and authorization.
+- `Store\Data`: EF Core context and database configuration.
+- `Store\Models`: persistent entities and cart display model.
+- `Store\Services`: session-backed cart behavior and database-backed product lookup.
+- `Store\ViewModels`: page-specific MVC view models.
+- `Store\Views` and `Store\Areas\Identity`: storefront, admin, and identity views.

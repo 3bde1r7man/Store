@@ -1,53 +1,55 @@
-﻿@model IEnumerable<Store.Models.CartItem>
+﻿@model IReadOnlyList<Store.Models.CartItem>
 @{
-    ViewData["Title"] = "Shopping Cart";
+    ViewData["Title"] = "Your cart";
 }
 
-<h2>@ViewData["Title"]</h2>
-@if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+<section class="page-heading">
+    <div><p class="eyebrow">Saved for you</p><h1>Your cart</h1><p>Review your picks before you check out.</p></div>
+    <a asp-controller="Products" asp-action="Index" class="text-link">Continue shopping &rarr;</a>
+</section>
+
+@if (TempData["ErrorMessage"] is string errorMessage)
 {
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        @ViewBag.ErrorMessage
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success" role="status">@successMessage</div>
+}
+
+@if (Model.Count == 0)
+{
+    <div class="empty-state"><div class="empty-icon" aria-hidden="true">♡</div><h2>Your cart is taking a breather</h2><p>When you find something you love, it will be waiting here.</p><a asp-controller="Products" asp-action="Index" class="btn btn-primary">Explore products</a></div>
+}
+else
+{
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-8">
+            <div class="cart-list">
+                @foreach (var item in Model)
+                {
+                    <article class="cart-row">
+                        <div class="cart-product-icon" aria-hidden="true">@item.Name.FirstOrDefault()</div>
+                        <div class="cart-product-info"><h2>@item.Name</h2><p>$@item.Price.ToString("0.00") each</p></div>
+                        <form asp-action="UpdateQuantity" method="post" class="quantity-form">
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <label class="visually-hidden" for="quantity-@item.Id">Quantity for @item.Name</label>
+                            <input id="quantity-@item.Id" name="quantity" type="number" min="1" max="99" value="@item.Quantity" class="form-control" />
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Update</button>
+                        </form>
+                        <strong class="cart-line-total">$@item.LineTotal.ToString("0.00")</strong>
+                        <form asp-action="Remove" method="post"><input type="hidden" name="id" value="@item.Id" /><button type="submit" class="btn btn-link remove-link">Remove</button></form>
+                    </article>
+                }
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <aside class="order-summary">
+                <p class="eyebrow">Order summary</p><h2>Ready when you are</h2>
+                <div class="summary-line"><span>Subtotal</span><strong>$@Model.Sum(item => item.LineTotal).ToString("0.00")</strong></div>
+                <p class="summary-note">Your final total is confirmed securely at checkout.</p>
+                <form asp-action="Checkout" method="post"><button type="submit" class="btn btn-primary w-100">Place order <span aria-hidden="true">&rarr;</span></button></form>
+            </aside>
+        </div>
     </div>
 }
-@if (!string.IsNullOrEmpty(ViewBag.SuccessMessage))
-{
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        @ViewBag.SuccessMessage
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-}
-
-<div id="cart">
-    
-    @if (Model.Count() == 0)
-    {
-        <p>Your cart is empty</p>
-    }
-    else
-    {
-        <ul id="cart-items" class="list-group">
-
-            @foreach (var item in Model)
-            {
-                <li class="d-flex align-items-center mb-4">
-                    <div class="me-auto">
-                        @item.Name - $@item.Price
-                    </div>
-                    <div class="mx-3">
-                        Quantity: <input type="number" min="1" value="@item.Quantity" class="form-control d-inline-block w-25" onchange="updateQuantity(@item.Id, this.value)" />
-                    </div>
-                    <button onclick="removeFromCart(@item.Id)" class="btn btn-danger mb-lg-4">Remove</button>
-                </li>
-            }
-        </ul>
-        <p>Total: $<span id="total-price">@Model.Sum(item => item.Price * item.Quantity)</span></p>
-        <form asp-controller="CartItems" asp-action="Checkout" method="post">
-            <button type="submit" class="btn btn-primary">Checkout</button>
-        </form>
-    }
-</div>
-
-<script src="~/js/site.js"></script>
-
