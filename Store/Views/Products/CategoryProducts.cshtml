@@ -8,6 +8,8 @@
 	<a asp-action="Index" class="text-link">All products &rarr;</a>
 </section>
 
+<partial name="_StatusMessages" />
+
 @if (!Model.Any())
 {
 	<div class="empty-state"><h2>Nothing here just yet</h2><p>We're adding products to this collection soon.</p></div>
@@ -17,12 +19,16 @@ else
 	<div class="row g-3">
 		@foreach (var item in Model)
 		{
+			var primaryImage = item.Images
+				.OrderBy(image => image.Id)
+				.Select(image => image.ImageUrl)
+				.FirstOrDefault() ?? item.ImageUrl;
 			<div class="col-sm-6 col-lg-4">
 				<article class="product-card h-100">
 					<a class="product-art" asp-action="Details" asp-route-id="@item.Id" aria-label="View @item.Name">
-						@if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+						@if (!string.IsNullOrWhiteSpace(primaryImage))
 						{
-							<img src="@item.ImageUrl" alt="@item.Name" loading="lazy" />
+							<img src="@primaryImage" alt="@item.Name" loading="lazy" />
 						}
 						else
 						{
@@ -33,7 +39,8 @@ else
 						<p class="eyebrow">A good find</p>
 						<h2><a asp-action="Details" asp-route-id="@item.Id">@item.Name</a></h2>
 						<p class="product-description">@item.Description</p>
-						<div class="product-card-footer"><strong>$@item.Price?.ToString("0.00")</strong>
+						<div class="product-card-footer">
+							<strong>$@item.Price?.ToString("0.00")</strong>
 							@if (User.Identity?.IsAuthenticated == true)
 							{
 								<form asp-controller="CartItems" asp-action="Add" asp-route-returnUrl="@Context.Request.Path" method="post">

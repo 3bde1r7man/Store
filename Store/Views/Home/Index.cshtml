@@ -53,12 +53,16 @@
         <div class="row g-3">
             @foreach (var product in Model.FeaturedProducts)
             {
+                var primaryImage = product.Images
+                    .OrderBy(image => image.Id)
+                    .Select(image => image.ImageUrl)
+                    .FirstOrDefault() ?? product.ImageUrl;
                 <div class="col-sm-6 col-lg-4">
                     <article class="product-card h-100">
                         <a class="product-art" asp-controller="Products" asp-action="Details" asp-route-id="@product.Id" aria-label="View @product.Name">
-                            @if (!string.IsNullOrWhiteSpace(product.ImageUrl))
+                            @if (!string.IsNullOrWhiteSpace(primaryImage))
                             {
-                                <img src="@product.ImageUrl" alt="@product.Name" loading="lazy" />
+                                <img src="@primaryImage" alt="@product.Name" loading="lazy" />
                             }
                             else
                             {

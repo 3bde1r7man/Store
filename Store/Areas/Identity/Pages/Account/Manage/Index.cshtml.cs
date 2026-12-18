@@ -80,7 +80,6 @@ namespace Store.Areas.Identity.Pages.Account.Manage
             var firstName = user.FirstName;
             var lastName = user.LastName;
             var address = user.Address;
-            var balance = user.Balance;
             Username = userName;
 
             Input = new InputModel
@@ -88,8 +87,7 @@ namespace Store.Areas.Identity.Pages.Account.Manage
                 PhoneNumber = phoneNumber,
                 FirstName = firstName,
                 LastName = lastName,
-                Address = address,
-                Balance = balance
+                Address = address
             };
         }
 
@@ -129,12 +127,11 @@ namespace Store.Areas.Identity.Pages.Account.Manage
                     return RedirectToPage();
                 }
             }
-            if(Input.FirstName != user.FirstName || Input.LastName != user.LastName || Input.Address != user.Address || Input.Balance != user.Balance )
+            if(Input.FirstName != user.FirstName || Input.LastName != user.LastName || Input.Address != user.Address)
             {
                 user.FirstName = Input.FirstName;
                 user.LastName = Input.LastName;
                 user.Address = Input.Address;
-                user.Balance = Input.Balance;
                 var updateUserResult = await _userManager.UpdateAsync(user);
                 if (!updateUserResult.Succeeded)
                 {

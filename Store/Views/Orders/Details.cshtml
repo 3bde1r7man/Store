@@ -19,8 +19,42 @@
 			</table>
 		</div>
 	</div>
-	<div class="col-lg-4">
-		<aside class="order-summary"><p class="eyebrow">Summary</p><div class="summary-line"><span>Order total</span><strong>$@(Model.Order.TotalPrice?.ToString("0.00") ?? "0.00")</strong></div>@if (User.IsInRole("Admin")){<div class="summary-line"><span>Customer</span><strong>@(Model.Order.User?.UserName ?? "Unknown")</strong></div>}</aside>
-	</div>
+	
+    <div class="col-lg-4">
+        <aside class="order-summary">
+
+            <p class="eyebrow">Summary</p>
+
+            <div class="summary-line">
+                <span>Order total</span>
+                <strong>
+                    $@(Model.Order.TotalPrice?.ToString("0.00") ?? "0.00")
+                </strong>
+            </div>
+
+            <div class="summary-line">
+                <span>Payment method</span>
+                <strong>
+                    @(Model.Order.PaymentMethod switch
+                    {
+                        Store.Models.PaymentMethod.CashOnDelivery => "Cash on Delivery",
+                        Store.Models.PaymentMethod.CreditCard => "Credit Card",
+                        _ => "Unknown"
+                    })
+                </strong>
+            </div>
+
+            @if (User.IsInRole("Admin"))
+            {
+                <div class="summary-line">
+                    <span>Customer</span>
+                    <strong>
+                        @(Model.Order.User?.UserName ?? "Unknown")
+                    </strong>
+                </div>
+            }
+
+        </aside>
+    </div>
 </div>
 <div class="mt-4"><a asp-action="Index" class="text-link">&larr; Back to orders</a></div>

@@ -1,42 +1,152 @@
 ﻿@model Store.Models.Product
+
 @{
     ViewData["Title"] = Model.Name ?? "Product details";
+
+    var images = Model.Images
+        .OrderBy(image => image.Id)
+        .Select(image => image.ImageUrl)
+        .ToList();
+
+    if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+    {
+        images.Add(Model.ImageUrl);
+    }
 }
 
-<section class="page-heading"><div><p class="eyebrow">@(Model.Category?.Name ?? "Store pick")</p><h1>@Model.Name</h1><p>Good design, useful details, and a place in your everyday.</p></div></section>
-<div class="row g-4 align-items-start">
-    <div class="col-md-6">
-        <div class="product-art product-detail-art rounded-4">
-            @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
-            {
-                <img src="@Model.ImageUrl" alt="@Model.Name" />
-            }
-            else
-            {
-                <span aria-hidden="true">@Model.Name?.FirstOrDefault()</span>
-            }
-        </div>
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">
+            @(Model.Category?.Name ?? "Store pick")
+        </p>
+        <h1>@Model.Name</h1>
+        <p>Good design, useful details, and a place in your everyday.</p>
     </div>
+</section>
+
+<partial name="_StatusMessages" />
+
+<div class="row g-4 align-items-start">
+
+    <div class="col-md-6">
+
+        @if (images.Any())
+        {
+            <div id="productCarousel"
+                 class="carousel slide"
+                 data-bs-ride="false">
+
+                <div class="carousel-inner rounded-4">
+
+                    @for (int i = 0; i < images.Count; i++)
+                    {
+                        <div class="carousel-item @(i == 0 ? "active" : "")">
+                            <img src="@images[i]"
+                                 class="d-block w-100"
+                                 style="height:450px;object-fit:contain;background:#f5f5f5"
+                                 alt="@Model.Name - Image @(i + 1)" />
+                        </div>
+                    }
+
+                </div>
+
+                @if (images.Count > 1)
+                {
+                    <button class="carousel-control-prev"
+                            type="button"
+                            data-bs-target="#productCarousel"
+                            data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon"></span>
+                        <span class="visually-hidden">Previous</span>
+                    </button>
+
+                    <button class="carousel-control-next"
+                            type="button"
+                            data-bs-target="#productCarousel"
+                            data-bs-slide="next">
+                        <span class="carousel-control-next-icon"></span>
+                        <span class="visually-hidden">Next</span>
+                    </button>
+                }
+            </div>
+
+            @if (images.Count > 1)
+            {
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    @for (int i = 0; i < images.Count; i++)
+                    {
+                        <button type="button"
+                                class="border-0 p-0 bg-transparent"
+                                data-bs-target="#productCarousel"
+                                data-bs-slide-to="@i"
+                                aria-label="View image @(i + 1)">
+                            <img src="@images[i]"
+                                 style="width:75px;height:75px;object-fit:cover"
+                                 class="rounded border"
+                                 alt="Thumbnail @(i + 1)" />
+                        </button>
+                    }
+                </div>
+            }
+        }
+        else
+        {
+            <div class="product-art product-detail-art rounded-4">
+                <span>@Model.Name?.FirstOrDefault()</span>
+            </div>
+        }
+
+    </div>
+
     <div class="col-md-6">
         <p class="eyebrow">Selected for you</p>
-        <p class="product-detail-price">$@Model.Price?.ToString("0.00")</p>
-        <p class="product-detail-description">@Model.Description</p>
+
+        <p class="product-detail-price">
+            $@Model.Price?.ToString("0.00")
+        </p>
+
+        <p class="product-detail-description">
+            @Model.Description
+        </p>
+
         @if (User.Identity?.IsAuthenticated == true)
         {
-            <form asp-controller="CartItems" asp-action="Add" asp-route-returnUrl="@Context.Request.Path" method="post" class="mb-3">
-                <input type="hidden" name="id" value="@Model.Id" />
-                <button type="submit" class="btn btn-primary">Add to cart <span aria-hidden="true">&rarr;</span></button>
+            <form asp-controller="CartItems"
+                  asp-action="Add"
+                  asp-route-returnUrl="@Context.Request.Path"
+                  method="post"
+                  class="mb-3">
+
+                <input type="hidden"
+                       name="id"
+                       value="@Model.Id" />
+
+                <button type="submit" class="btn btn-primary">
+                    Add to cart
+                </button>
             </form>
         }
         else
         {
-            <a class="btn btn-primary mb-3" asp-area="Identity" asp-page="/Account/Login">Sign in to shop</a>
+            <a class="btn btn-primary mb-3"
+               asp-area="Identity"
+               asp-page="/Account/Login">
+                Sign in to shop
+            </a>
         }
+
         <div class="d-flex gap-3 align-items-center">
-            <a asp-action="Index" class="text-link">&larr; Back to products</a>
+            <a asp-action="Index" class="text-link">
+                &larr; Back to products
+            </a>
+
             @if (User.IsInRole("Admin"))
             {
-                <a asp-action="Edit" asp-route-id="@Model.Id" class="text-link">Edit product</a>
+                <a asp-action="Edit"
+                   asp-route-id="@Model.Id"
+                   class="text-link">
+                    Edit product
+                </a>
             }
         </div>
     </div>

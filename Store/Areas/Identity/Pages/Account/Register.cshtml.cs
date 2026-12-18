@@ -145,7 +145,6 @@ namespace Store.Areas.Identity.Pages.Account
                 user.FirstName = Input.FirstName;
                 user.LastName = Input.LastName;
                 user.Address = Input.Address;
-                user.Balance = 0;
                 user.UserName = Input.UserName;
                 user.PhoneNumber = Input.PhoneNumber;
 

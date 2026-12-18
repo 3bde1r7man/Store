@@ -25,6 +25,7 @@ public class HomeController : Controller
             Categories = await _context.Categories.AsNoTracking().OrderBy(category => category.Name).ToListAsync(cancellationToken),
             FeaturedProducts = await _context.Products.AsNoTracking()
                 .Include(product => product.Category)
+                .Include(product => product.Images)
                 .OrderBy(product => product.Name)
                 .Take(6)
                 .ToListAsync(cancellationToken)

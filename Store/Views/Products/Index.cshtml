@@ -1,58 +1,127 @@
 ﻿@model IEnumerable<Store.Models.Product>
+
 @{
     ViewData["Title"] = "Shop";
 }
 
 <section class="page-heading">
-    <div><p class="eyebrow">The collection</p><h1>Find something good.</h1><p>Useful, well-made things selected with care.</p></div>
+    <div>
+        <p class="eyebrow">The collection</p>
+        <h1>Find something good.</h1>
+        <p>Useful, well-made things selected with care.</p>
+    </div>
+
     @if (User.IsInRole("Admin"))
     {
-        <a asp-action="Create" class="btn btn-primary">Add a product</a>
+        <a asp-action="Create" class="btn btn-primary">
+            Add a product
+        </a>
     }
 </section>
 
+<partial name="_StatusMessages" />
+
 @if (!Model.Any())
 {
-    <div class="empty-state"><h2>No products yet</h2><p>Our next collection is on its way.</p></div>
+    <div class="empty-state">
+        <h2>No products yet</h2>
+        <p>Our next collection is on its way.</p>
+    </div>
 }
 else
 {
     <div class="row g-3 product-grid">
+
         @foreach (var item in Model)
         {
+            var primaryImage = item.Images
+                .OrderBy(image => image.Id)
+                .Select(image => image.ImageUrl)
+                .FirstOrDefault() ?? item.ImageUrl;
+
             <div class="col-sm-6 col-lg-4">
+
                 <article class="product-card h-100">
-                    <a class="product-art" asp-action="Details" asp-route-id="@item.Id" aria-label="View @item.Name">
-                        @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+
+                    <a class="product-art"
+                       asp-action="Details"
+                       asp-route-id="@item.Id"
+                       aria-label="View @item.Name">
+
+                        @if (!string.IsNullOrWhiteSpace(primaryImage))
                         {
-                            <img src="@item.ImageUrl" alt="@item.Name" loading="lazy" />
+                            <img src="@primaryImage"
+                                 alt="@item.Name"
+                                 loading="lazy" />
                         }
                         else
                         {
                             <span>@item.Name?.FirstOrDefault()</span>
                         }
                     </a>
+
                     <div class="product-card-body">
-                        <p class="eyebrow">@(item.Category?.Name ?? "Store pick")</p>
-                        <h2><a asp-action="Details" asp-route-id="@item.Id">@item.Name</a></h2>
-                        <p class="product-description">@item.Description</p>
-                        <div class="product-card-footer"><strong>$@item.Price?.ToString("0.00")</strong>
+
+                        <p class="eyebrow">
+                            @(item.Category?.Name ?? "Store pick")
+                        </p>
+
+                        <h2>
+                            <a asp-action="Details"
+                               asp-route-id="@item.Id">
+                                @item.Name
+                            </a>
+                        </h2>
+
+                        <p class="product-description">
+                            @item.Description
+                        </p>
+
+                        <div class="product-card-footer">
+
+                            <strong>
+                                $@item.Price?.ToString("0.00")
+                            </strong>
+
                             @if (User.Identity?.IsAuthenticated == true)
                             {
-                                <form asp-controller="CartItems" asp-action="Add" asp-route-returnUrl="@Context.Request.Path" method="post">
-                                    <input type="hidden" name="id" value="@item.Id" />
-                                    <button type="submit" class="btn btn-sm btn-outline-primary">Add to cart</button>
+                                <form asp-controller="CartItems"
+                                      asp-action="Add"
+                                      asp-route-returnUrl="@Context.Request.Path"
+                                      method="post">
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@item.Id" />
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-primary">
+                                        Add to cart
+                                    </button>
                                 </form>
                             }
                             else
                             {
-                                <a class="btn btn-sm btn-outline-primary" asp-area="Identity" asp-page="/Account/Login">Sign in to shop</a>
+                                <a class="btn btn-sm btn-outline-primary"
+                                   asp-area="Identity"
+                                   asp-page="/Account/Login">
+                                    Sign in to shop
+                                </a>
                             }
+
                         </div>
+
                         @if (User.IsInRole("Admin"))
                         {
-                            <div class="admin-actions"><a asp-action="Edit" asp-route-id="@item.Id">Edit</a><a asp-action="Delete" asp-route-id="@item.Id">Delete</a></div>
+                            <div class="admin-actions">
+                                <a asp-action="Edit"
+                                   asp-route-id="@item.Id">Edit</a>
+
+                                <a asp-action="Delete"
+                                   asp-route-id="@item.Id">Delete</a>
+                            </div>
                         }
+
                     </div>
                 </article>
             </div>

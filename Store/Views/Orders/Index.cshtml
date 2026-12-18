@@ -13,7 +13,16 @@ else
 {
     <div class="table-responsive data-table-wrap">
         <table class="table data-table align-middle">
-            <thead><tr><th>Order</th><th>Placed</th><th>Status</th><th>Total</th><th></th></tr></thead>
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Placed</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th>Total</th>
+                    <th></th>
+                </tr>
+            </thead>
             <tbody>
                 @foreach (var item in Model)
                 {
@@ -21,6 +30,14 @@ else
                         <td><span class="order-number">#@item.Id</span></td>
                         <td>@item.Date.ToLocalTime().ToString("dd MMM yyyy")</td>
                         <td><span class="status-pill">@item.Status</span></td>
+                        <td>
+                            @(item.PaymentMethod switch
+                            {
+                                Store.Models.PaymentMethod.CashOnDelivery => "Cash on Delivery",
+                                Store.Models.PaymentMethod.CreditCard => "Credit Card",
+                                _ => "Unknown"
+                            })
+                        </td>
                         <td><strong>$@(item.TotalPrice?.ToString("0.00") ?? "0.00")</strong></td>
                         <td><a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">View details</a></td>
                     </tr>
